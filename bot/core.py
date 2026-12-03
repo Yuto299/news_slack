@@ -324,7 +324,6 @@ def _slot_dt(slot: Slot, now: datetime) -> datetime:
     return now.replace(hour=hour, minute=minute, second=0, microsecond=0)
 
 
-MAX_DELAY = timedelta(hours=12)  # これ以上遅れて起動した定期実行は、古くなるので投稿しない
 
 
 def _cron_fire_time(cron: str, now: datetime) -> datetime:
@@ -402,9 +401,6 @@ def run(channel: ModuleType, dry_run: bool) -> int:
     if not scheduled and slot_dt - now > timedelta(hours=1):
         # 手動実行で、配信時刻がまだ先の枠は「前日の回」として扱う（例: 深夜に前日の夜の回を流し直す）
         slot_dt -= timedelta(days=1)
-    if scheduled and now - slot_dt > MAX_DELAY:
-        print(f"[warn] 予定（{slot_dt:%m/%d %H:%M}）から 12 時間以上遅れて起動したためスキップ", file=sys.stderr)
-        return 0
     if scheduled and now - slot_dt > timedelta(minutes=30):
         print(f"[warn] GitHub の定期実行が遅れて起動（予定 {slot_dt:%m/%d %H:%M}）", file=sys.stderr)
 
